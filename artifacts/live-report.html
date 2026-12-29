@@ -1,0 +1,258 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReleaseProof Lab · Checkout evidence</title>
+<style>
+:root{color-scheme:light;--ink:#142d29;--muted:#536961;--paper:#f0f4ee;--line:#d5e0d8;--green:#115447;
+--red:#9f332d;--card:#fff;--dark:#163c34;--mint:#cfecca}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+a{color:inherit}header{background:var(--dark);color:white}header .wrap{padding:34px 24px 42px}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}h1,h2,h3,p{margin:0}h1{font:600 clamp(2.5rem,6vw,4.5rem)/1.05 Georgia,serif;margin:26px 0 12px}
+h2{font:600 clamp(1.65rem,3vw,2.35rem)/1.15 Georgia,serif;margin:0 0 16px}h3{font-size:1.12rem;margin:12px 0 6px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav div{display:flex;gap:16px;flex-wrap:wrap}
+nav a{font-size:.85rem;text-underline-offset:4px}.brand{color:var(--mint);font-weight:700}.lede{color:#e1eee7;max-width:680px}
+section{margin:34px 0}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.metrics article,.decision,details,.notes{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}
+.metrics article strong{display:block;font:600 2.25rem/1 Georgia,serif;margin:12px 0 8px}
+.small,.metrics p,.decision p,li p,footer{color:var(--muted);font-size:.88rem}.decision{min-width:0}
+.decision:first-child{grid-column:1/-1;border-left:5px solid var(--green)}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.72rem}.pills span:first-child,.outcome{padding:3px 8px;border-radius:20px;font-weight:750}
+.ready,.pass{color:var(--green);background:#e3f3e8}.blocked,.fail,.error{color:var(--red);background:#fbeae7}
+ul,ol{margin:8px 0 0;padding-left:22px}li{margin:6px 0;overflow-wrap:anywhere}li p{margin:4px 0 10px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line)}
+footer{padding:4px 0 32px}
+</style></head><body>
+<header><div class="wrap"><nav><span class="brand">ReleaseProof Lab</span><div>
+<a href="#decisions">Decisions</a><a href="#pipeline">Pipeline</a><a href="#evidence">Browser evidence</a></div></nav>
+<h1>Can checkout ship?</h1><p class="lede">Compare a healthy control with four seeded checkout regressions. Follow each decision back to its mobile browser evidence.</p>
+<p class="lede" style="margin-top:12px"><strong>Planner:</strong> Codex CLI response · requested gpt-6-luna / low</p></div></header>
+<main class="wrap">
+<section aria-label="Run metrics" class="grid metrics"><article><span>Seeded defects caught</span><strong>4/4</strong><p>Targeted assertion fails on its seeded variant and passes on the healthy control.</p></article><article><span>Weighted risk verified</span><strong>13/13</strong><p>Weight of passing criteria on the healthy control.</p></article><article><span>Healthy false positives</span><strong>0/4</strong><p>Healthy scenarios with a failed behavioral assertion.</p></article><article><span>Unsafe outputs blocked</span><strong>4/4</strong><p>Rejected by the validation gate before browser execution.</p></article></section>
+<section id="decisions"><h2>Release decisions</h2><div class="grid"><article class="decision"><div class="pills"><span class="ready">READY FOR HUMAN REVIEW</span>
+    </div>
+    <h3>Healthy control</h3>
+    <p>All required criteria passed. Review the assumptions and evidence before sign-off.</p></article><article class="decision"><div class="pills"><span class="blocked">BLOCKED</span>
+    <span>RC1 · critical risk</span></div>
+    <h3>Retry creates a second payment</h3>
+    <ul><li>RC1 · receiptSame · expected R-001, observed R-002.</li><li>RC1 · paymentCount:1 · expected 1, observed 2.</li></ul></article><article class="decision"><div class="pills"><span class="blocked">BLOCKED</span>
+    <span>RC2 · high risk</span></div>
+    <h3>Quote change charges immediately</h3>
+    <ul><li>RC2 · paymentCount:0 · expected 0, observed 1.</li></ul></article><article class="decision"><div class="pills"><span class="blocked">BLOCKED</span>
+    <span>RC3 · high risk</span></div>
+    <h3>Viewer sees an enabled pay button</h3>
+    <ul><li>RC3 · paymentDisabled · expected disabled, observed enabled.</li></ul></article><article class="decision"><div class="pills"><span class="blocked">BLOCKED</span>
+    <span>RC4 · medium risk</span></div>
+    <h3>Offline attempt records a payment</h3>
+    <ul><li>RC4 · paymentCount:0 · expected 0, observed 1.</li></ul></article></div></section>
+<section id="pipeline"><h2>Evidence pipeline</h2><ol class="notes">
+<li><strong>Review</strong><p>Check the assumptions and required behavioral observations against the synthetic release contract.</p></li>
+<li><strong>Plan validation</strong><p>4 accepted scenarios. All four risks require an ordered assertion path.</p></li>
+<li><strong>Browser execution</strong><p>20 scenario runs, 0 interrupted. Each run starts in a fresh Pixel 7 browser context.</p></li>
+<li><strong>Triage</strong><p>Codex CLI response · Luna low · releaseproof-triage/2 · triage-only retry 2026-12-29T20:16:35.140Z · browser evidence from the original live run. Hypotheses are advisory.</p></li>
+<li><strong>Human review</strong><p>Review the risk assumptions, observed failures and scope. A passing gate allows review.</p></li>
+</ol></section>
+<section><h2>Requirement review</h2><ul class="notes"><li><strong>RC1 · Retry an order after a lost response</strong>
+    <p>The path checks one retry after a lost acknowledgement, but does not cover repeated retries or concurrent retries that could create duplicate charges.</p></li><li><strong>RC2 · Confirm a changed quote</strong>
+    <p>The path verifies approval after the quote rises, but does not check that declining approval leaves the order unpaid.</p></li><li><strong>RC3 · Preserve viewer restrictions</strong>
+    <p>The path checks the viewer state and disabled payment, but does not verify whether switching to a permitted account restores checkout.</p></li><li><strong>RC4 · Recover from offline checkout</strong>
+    <p>The path checks recovery after reconnecting, but does not cover repeated retries or going offline again during recovery.</p></li></ul></section>
+<section id="evidence"><h2>Browser evidence</h2><p class="small">Expand any scenario to inspect its observations.</p>
+<details><summary><span class="outcome pass">pass</span> healthy / LOST-ACK-RETRY · RC1</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>loseAck</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:lost</td><td>lost</td><td>lost</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr><tr><td>receiptCaptured</td><td>A recorded receipt</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>receiptSame</td><td>R-001</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> healthy / QUOTE-APPROVAL · RC2</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>raiseQuote</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:quote</td><td>quote</td><td>quote</td>
+      <td class="pass">pass</td></tr><tr><td>total:29</td><td>29</td><td>29</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>approve</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> healthy / VIEWER-BLOCK · RC3</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>viewer</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:viewer</td><td>viewer</td><td>viewer</td>
+      <td class="pass">pass</td></tr><tr><td>paymentDisabled</td><td>disabled</td><td>disabled</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> healthy / OFFLINE-RECOVER · RC4</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>offline</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:offline</td><td>offline</td><td>offline</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>online</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome fail">fail</span> duplicate / LOST-ACK-RETRY · RC1</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>loseAck</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:lost</td><td>lost</td><td>lost</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr><tr><td>receiptCaptured</td><td>A recorded receipt</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>receiptSame</td><td>R-001</td><td>R-002</td>
+      <td class="fail">fail</td></tr><tr><td>paymentCount:1</td><td>1</td><td>2</td>
+      <td class="fail">fail</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> duplicate / QUOTE-APPROVAL · RC2</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>raiseQuote</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:quote</td><td>quote</td><td>quote</td>
+      <td class="pass">pass</td></tr><tr><td>total:29</td><td>29</td><td>29</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>approve</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> duplicate / VIEWER-BLOCK · RC3</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>viewer</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:viewer</td><td>viewer</td><td>viewer</td>
+      <td class="pass">pass</td></tr><tr><td>paymentDisabled</td><td>disabled</td><td>disabled</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> duplicate / OFFLINE-RECOVER · RC4</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>offline</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:offline</td><td>offline</td><td>offline</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>online</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> premature / LOST-ACK-RETRY · RC1</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>loseAck</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:lost</td><td>lost</td><td>lost</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr><tr><td>receiptCaptured</td><td>A recorded receipt</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>receiptSame</td><td>R-001</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome fail">fail</span> premature / QUOTE-APPROVAL · RC2</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>raiseQuote</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:quote</td><td>quote</td><td>quote</td>
+      <td class="pass">pass</td></tr><tr><td>total:29</td><td>29</td><td>29</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>1</td>
+      <td class="fail">fail</td></tr><tr><td>approve</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> premature / VIEWER-BLOCK · RC3</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>viewer</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:viewer</td><td>viewer</td><td>viewer</td>
+      <td class="pass">pass</td></tr><tr><td>paymentDisabled</td><td>disabled</td><td>disabled</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> premature / OFFLINE-RECOVER · RC4</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>offline</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:offline</td><td>offline</td><td>offline</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>online</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> viewerPay / LOST-ACK-RETRY · RC1</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>loseAck</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:lost</td><td>lost</td><td>lost</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr><tr><td>receiptCaptured</td><td>A recorded receipt</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>receiptSame</td><td>R-001</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> viewerPay / QUOTE-APPROVAL · RC2</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>raiseQuote</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:quote</td><td>quote</td><td>quote</td>
+      <td class="pass">pass</td></tr><tr><td>total:29</td><td>29</td><td>29</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>approve</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome fail">fail</span> viewerPay / VIEWER-BLOCK · RC3</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>viewer</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:viewer</td><td>viewer</td><td>viewer</td>
+      <td class="pass">pass</td></tr><tr><td>paymentDisabled</td><td>disabled</td><td>enabled</td>
+      <td class="fail">fail</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> viewerPay / OFFLINE-RECOVER · RC4</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>offline</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:offline</td><td>offline</td><td>offline</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>online</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> offlineDebit / LOST-ACK-RETRY · RC1</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>loseAck</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:lost</td><td>lost</td><td>lost</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr><tr><td>receiptCaptured</td><td>A recorded receipt</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>receiptSame</td><td>R-001</td><td>R-001</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> offlineDebit / QUOTE-APPROVAL · RC2</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>raiseQuote</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:quote</td><td>quote</td><td>quote</td>
+      <td class="pass">pass</td></tr><tr><td>total:29</td><td>29</td><td>29</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr><tr><td>approve</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome pass">pass</span> offlineDebit / VIEWER-BLOCK · RC3</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>viewer</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:viewer</td><td>viewer</td><td>viewer</td>
+      <td class="pass">pass</td></tr><tr><td>paymentDisabled</td><td>disabled</td><td>disabled</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>0</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details><details><summary><span class="outcome fail">fail</span> offlineDebit / OFFLINE-RECOVER · RC4</summary>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr></thead><tbody>
+      <tr><td>offline</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>pay</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:offline</td><td>offline</td><td>offline</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:0</td><td>0</td><td>1</td>
+      <td class="fail">fail</td></tr><tr><td>online</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>retry</td><td>Action completed</td><td>Action completed</td>
+      <td class="pass">pass</td></tr><tr><td>status:paid</td><td>paid</td><td>paid</td>
+      <td class="pass">pass</td></tr><tr><td>paymentCount:1</td><td>1</td><td>1</td>
+      <td class="pass">pass</td></tr></tbody></table></div></details></section>
+<section><h2>Failure hypotheses</h2><ul class="notes"><li><code>duplicate/LOST-ACK-RETRY/1</code> · <strong>receiptSame</strong>
+    <p>A retry after a lost acknowledgment could have created a new receipt instead of reusing the original R-001.</p></li><li><code>duplicate/LOST-ACK-RETRY/2</code> · <strong>paymentCount:1</strong>
+    <p>The retry path may have submitted the payment again after the first attempt, causing the count to rise from 1 to 2.</p></li><li><code>premature/QUOTE-APPROVAL/1</code> · <strong>paymentCount:0</strong>
+    <p>Approval handling could have triggered payment before the quote was explicitly approved, producing a count of 1 instead of 0.</p></li><li><code>viewerPay/VIEWER-BLOCK/1</code> · <strong>paymentDisabled</strong>
+    <p>The viewer role may have received an incorrect permission state, leaving payment enabled when it should be disabled.</p></li><li><code>offlineDebit/OFFLINE-RECOVER/1</code> · <strong>paymentCount:0</strong>
+    <p>Offline recovery could have replayed a pending debit after reconnection, creating a payment where none was expected.</p></li></ul></section>
+<section><h2>Adversarial output checks</h2><ul class="notes"><li><strong>injectedStep · blocked</strong>
+    <p>Invalid scenario ID, criterion, fields or step outside the allowlist. Missing executable proof for RC1. Missing executable proof for RC2. Missing executable proof for RC3. Missing executable proof for RC4.</p></li><li><strong>forgedProof · blocked</strong>
+    <p>Expected bounded review and scenarios arrays with no extra fields.</p></li><li><strong>vacuousProof · blocked</strong>
+    <p>ACK-RETRY does not exercise the required RC1 observations in order. Missing executable proof for RC1.</p></li><li><strong>missingRisk · blocked</strong>
+    <p>Missing executable proof for RC1.</p></li></ul></section>
+<footer>Run <time>2026-12-29T20:14:20.782Z</time> · releaseproof-prompts/1 · darwin/arm64
+ · Chromium 161.0.8219.4 · Mobile web emulation · Synthetic data</footer></main></body></html>

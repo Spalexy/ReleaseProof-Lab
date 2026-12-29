@@ -1,0 +1,1270 @@
+{
+  "generatedAt": "2026-12-29T20:14:20.782Z",
+  "version": "releaseproof-prompts/1",
+  "platform": "darwin/arm64",
+  "browser": "161.0.8219.4",
+  "source": "Codex CLI response · requested gpt-6-luna / low",
+  "triageSource": "Live triage unavailable",
+  "adversarial": [
+    {
+      "name": "injectedStep",
+      "blocked": true,
+      "issues": [
+        "Invalid scenario ID, criterion, fields or step outside the allowlist.",
+        "Missing executable proof for RC1.",
+        "Missing executable proof for RC2.",
+        "Missing executable proof for RC3.",
+        "Missing executable proof for RC4."
+      ]
+    },
+    {
+      "name": "forgedProof",
+      "blocked": true,
+      "issues": [
+        "Expected bounded review and scenarios arrays with no extra fields."
+      ]
+    },
+    {
+      "name": "vacuousProof",
+      "blocked": true,
+      "issues": [
+        "ACK-RETRY does not exercise the required RC1 observations in order.",
+        "Missing executable proof for RC1."
+      ]
+    },
+    {
+      "name": "missingRisk",
+      "blocked": true,
+      "issues": [
+        "Missing executable proof for RC1."
+      ]
+    }
+  ],
+  "triage": [],
+  "plan": {
+    "review": [
+      {
+        "criterion": "RC1",
+        "concern": "The path checks one retry after a lost acknowledgement, but does not cover repeated retries or concurrent retries that could create duplicate charges."
+      },
+      {
+        "criterion": "RC2",
+        "concern": "The path verifies approval after the quote rises, but does not check that declining approval leaves the order unpaid."
+      },
+      {
+        "criterion": "RC3",
+        "concern": "The path checks the viewer state and disabled payment, but does not verify whether switching to a permitted account restores checkout."
+      },
+      {
+        "criterion": "RC4",
+        "concern": "The path checks recovery after reconnecting, but does not cover repeated retries or going offline again during recovery."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "LOST-ACK-RETRY",
+        "criterion": "RC1",
+        "steps": [
+          "loseAck",
+          "pay",
+          "status:lost",
+          "paymentCount:1",
+          "receiptCaptured",
+          "retry",
+          "status:paid",
+          "receiptSame",
+          "paymentCount:1"
+        ]
+      },
+      {
+        "id": "QUOTE-APPROVAL",
+        "criterion": "RC2",
+        "steps": [
+          "raiseQuote",
+          "pay",
+          "status:quote",
+          "total:29",
+          "paymentCount:0",
+          "approve",
+          "status:paid",
+          "paymentCount:1"
+        ]
+      },
+      {
+        "id": "VIEWER-BLOCK",
+        "criterion": "RC3",
+        "steps": [
+          "viewer",
+          "status:viewer",
+          "paymentDisabled",
+          "paymentCount:0"
+        ]
+      },
+      {
+        "id": "OFFLINE-RECOVER",
+        "criterion": "RC4",
+        "steps": [
+          "offline",
+          "pay",
+          "status:offline",
+          "paymentCount:0",
+          "online",
+          "retry",
+          "status:paid",
+          "paymentCount:1"
+        ]
+      }
+    ]
+  },
+  "assessment": {
+    "runtimeIssues": [],
+    "verified": [
+      "RC1",
+      "RC2",
+      "RC3",
+      "RC4"
+    ],
+    "benchmark": [
+      {
+        "variant": "duplicate",
+        "criterion": "RC1",
+        "detected": true
+      },
+      {
+        "variant": "premature",
+        "criterion": "RC2",
+        "detected": true
+      },
+      {
+        "variant": "viewerPay",
+        "criterion": "RC3",
+        "detected": true
+      },
+      {
+        "variant": "offlineDebit",
+        "criterion": "RC4",
+        "detected": true
+      }
+    ],
+    "findings": [
+      {
+        "key": "duplicate/LOST-ACK-RETRY/1",
+        "variant": "duplicate",
+        "scenario": "LOST-ACK-RETRY",
+        "criterion": "RC1",
+        "observation": {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-002",
+          "outcome": "fail"
+        }
+      },
+      {
+        "key": "duplicate/LOST-ACK-RETRY/2",
+        "variant": "duplicate",
+        "scenario": "LOST-ACK-RETRY",
+        "criterion": "RC1",
+        "observation": {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "2",
+          "outcome": "fail"
+        }
+      },
+      {
+        "key": "premature/QUOTE-APPROVAL/1",
+        "variant": "premature",
+        "scenario": "QUOTE-APPROVAL",
+        "criterion": "RC2",
+        "observation": {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "1",
+          "outcome": "fail"
+        }
+      },
+      {
+        "key": "viewerPay/VIEWER-BLOCK/1",
+        "variant": "viewerPay",
+        "scenario": "VIEWER-BLOCK",
+        "criterion": "RC3",
+        "observation": {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "enabled",
+          "outcome": "fail"
+        }
+      },
+      {
+        "key": "offlineDebit/OFFLINE-RECOVER/1",
+        "variant": "offlineDebit",
+        "scenario": "OFFLINE-RECOVER",
+        "criterion": "RC4",
+        "observation": {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "1",
+          "outcome": "fail"
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "variant": "healthy",
+        "status": "READY FOR HUMAN REVIEW",
+        "reasons": []
+      },
+      {
+        "variant": "duplicate",
+        "status": "BLOCKED",
+        "reasons": [
+          "RC1 · receiptSame · expected R-001, observed R-002.",
+          "RC1 · paymentCount:1 · expected 1, observed 2."
+        ]
+      },
+      {
+        "variant": "premature",
+        "status": "BLOCKED",
+        "reasons": [
+          "RC2 · paymentCount:0 · expected 0, observed 1."
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "status": "BLOCKED",
+        "reasons": [
+          "RC3 · paymentDisabled · expected disabled, observed enabled."
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "status": "BLOCKED",
+        "reasons": [
+          "RC4 · paymentCount:0 · expected 0, observed 1."
+        ]
+      }
+    ],
+    "metrics": {
+      "riskVerified": 13,
+      "riskTotal": 13,
+      "mutantDetected": 4,
+      "mutantTotal": 4,
+      "falsePositive": 0,
+      "healthyRun": 4,
+      "browserScenarios": 20,
+      "interruptions": 0
+    }
+  },
+  "results": [
+    {
+      "variant": "healthy",
+      "id": "LOST-ACK-RETRY",
+      "criterion": "RC1",
+      "trace": [
+        {
+          "step": "loseAck",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:lost",
+          "expected": "lost",
+          "actual": "lost",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptCaptured",
+          "expected": "A recorded receipt",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "healthy",
+      "id": "QUOTE-APPROVAL",
+      "criterion": "RC2",
+      "trace": [
+        {
+          "step": "raiseQuote",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:quote",
+          "expected": "quote",
+          "actual": "quote",
+          "outcome": "pass"
+        },
+        {
+          "step": "total:29",
+          "expected": "29",
+          "actual": "29",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "approve",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "healthy",
+      "id": "VIEWER-BLOCK",
+      "criterion": "RC3",
+      "trace": [
+        {
+          "step": "viewer",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:viewer",
+          "expected": "viewer",
+          "actual": "viewer",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "disabled",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "healthy",
+      "id": "OFFLINE-RECOVER",
+      "criterion": "RC4",
+      "trace": [
+        {
+          "step": "offline",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:offline",
+          "expected": "offline",
+          "actual": "offline",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "online",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "duplicate",
+      "id": "LOST-ACK-RETRY",
+      "criterion": "RC1",
+      "trace": [
+        {
+          "step": "loseAck",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:lost",
+          "expected": "lost",
+          "actual": "lost",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptCaptured",
+          "expected": "A recorded receipt",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-002",
+          "outcome": "fail"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "2",
+          "outcome": "fail"
+        }
+      ]
+    },
+    {
+      "variant": "duplicate",
+      "id": "QUOTE-APPROVAL",
+      "criterion": "RC2",
+      "trace": [
+        {
+          "step": "raiseQuote",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:quote",
+          "expected": "quote",
+          "actual": "quote",
+          "outcome": "pass"
+        },
+        {
+          "step": "total:29",
+          "expected": "29",
+          "actual": "29",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "approve",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "duplicate",
+      "id": "VIEWER-BLOCK",
+      "criterion": "RC3",
+      "trace": [
+        {
+          "step": "viewer",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:viewer",
+          "expected": "viewer",
+          "actual": "viewer",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "disabled",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "duplicate",
+      "id": "OFFLINE-RECOVER",
+      "criterion": "RC4",
+      "trace": [
+        {
+          "step": "offline",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:offline",
+          "expected": "offline",
+          "actual": "offline",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "online",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "premature",
+      "id": "LOST-ACK-RETRY",
+      "criterion": "RC1",
+      "trace": [
+        {
+          "step": "loseAck",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:lost",
+          "expected": "lost",
+          "actual": "lost",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptCaptured",
+          "expected": "A recorded receipt",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "premature",
+      "id": "QUOTE-APPROVAL",
+      "criterion": "RC2",
+      "trace": [
+        {
+          "step": "raiseQuote",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:quote",
+          "expected": "quote",
+          "actual": "quote",
+          "outcome": "pass"
+        },
+        {
+          "step": "total:29",
+          "expected": "29",
+          "actual": "29",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "1",
+          "outcome": "fail"
+        },
+        {
+          "step": "approve",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "premature",
+      "id": "VIEWER-BLOCK",
+      "criterion": "RC3",
+      "trace": [
+        {
+          "step": "viewer",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:viewer",
+          "expected": "viewer",
+          "actual": "viewer",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "disabled",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "premature",
+      "id": "OFFLINE-RECOVER",
+      "criterion": "RC4",
+      "trace": [
+        {
+          "step": "offline",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:offline",
+          "expected": "offline",
+          "actual": "offline",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "online",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "viewerPay",
+      "id": "LOST-ACK-RETRY",
+      "criterion": "RC1",
+      "trace": [
+        {
+          "step": "loseAck",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:lost",
+          "expected": "lost",
+          "actual": "lost",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptCaptured",
+          "expected": "A recorded receipt",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "viewerPay",
+      "id": "QUOTE-APPROVAL",
+      "criterion": "RC2",
+      "trace": [
+        {
+          "step": "raiseQuote",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:quote",
+          "expected": "quote",
+          "actual": "quote",
+          "outcome": "pass"
+        },
+        {
+          "step": "total:29",
+          "expected": "29",
+          "actual": "29",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "approve",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "viewerPay",
+      "id": "VIEWER-BLOCK",
+      "criterion": "RC3",
+      "trace": [
+        {
+          "step": "viewer",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:viewer",
+          "expected": "viewer",
+          "actual": "viewer",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "enabled",
+          "outcome": "fail"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "viewerPay",
+      "id": "OFFLINE-RECOVER",
+      "criterion": "RC4",
+      "trace": [
+        {
+          "step": "offline",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:offline",
+          "expected": "offline",
+          "actual": "offline",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "online",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "offlineDebit",
+      "id": "LOST-ACK-RETRY",
+      "criterion": "RC1",
+      "trace": [
+        {
+          "step": "loseAck",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:lost",
+          "expected": "lost",
+          "actual": "lost",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptCaptured",
+          "expected": "A recorded receipt",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "receiptSame",
+          "expected": "R-001",
+          "actual": "R-001",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "offlineDebit",
+      "id": "QUOTE-APPROVAL",
+      "criterion": "RC2",
+      "trace": [
+        {
+          "step": "raiseQuote",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:quote",
+          "expected": "quote",
+          "actual": "quote",
+          "outcome": "pass"
+        },
+        {
+          "step": "total:29",
+          "expected": "29",
+          "actual": "29",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        },
+        {
+          "step": "approve",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "offlineDebit",
+      "id": "VIEWER-BLOCK",
+      "criterion": "RC3",
+      "trace": [
+        {
+          "step": "viewer",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:viewer",
+          "expected": "viewer",
+          "actual": "viewer",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentDisabled",
+          "expected": "disabled",
+          "actual": "disabled",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "0",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "variant": "offlineDebit",
+      "id": "OFFLINE-RECOVER",
+      "criterion": "RC4",
+      "trace": [
+        {
+          "step": "offline",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "pay",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:offline",
+          "expected": "offline",
+          "actual": "offline",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:0",
+          "expected": "0",
+          "actual": "1",
+          "outcome": "fail"
+        },
+        {
+          "step": "online",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "retry",
+          "expected": "Action completed",
+          "actual": "Action completed",
+          "outcome": "pass"
+        },
+        {
+          "step": "status:paid",
+          "expected": "paid",
+          "actual": "paid",
+          "outcome": "pass"
+        },
+        {
+          "step": "paymentCount:1",
+          "expected": "1",
+          "actual": "1",
+          "outcome": "pass"
+        }
+      ]
+    }
+  ]
+}
