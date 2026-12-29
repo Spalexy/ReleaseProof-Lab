@@ -1,0 +1,5083 @@
+{
+  "version": "releaseproof-planner/2.1",
+  "mode": "replay",
+  "generatedAt": "2026-12-29T21:55:18.768Z",
+  "browser": "161.0.8219.4",
+  "platform": "darwin/arm64",
+  "baseline": {
+    "source": "Fixed manual baseline",
+    "plan": {
+      "scenarios": [
+        {
+          "id": "RETRY-ACK",
+          "steps": [
+            "loseAck",
+            "submit",
+            "status:lost",
+            "captureReceipt",
+            "retry",
+            "status:paid",
+            "sameReceipt",
+            "payments:1"
+          ]
+        },
+        {
+          "id": "QUOTE-CONSENT",
+          "steps": [
+            "raiseQuote",
+            "submit",
+            "status:quote",
+            "quote:29",
+            "payments:0",
+            "approve",
+            "status:paid",
+            "charged:29"
+          ]
+        },
+        {
+          "id": "VIEW-ONLY",
+          "steps": [
+            "viewer",
+            "status:viewer",
+            "payEnabled:no",
+            "payments:0"
+          ]
+        },
+        {
+          "id": "OFFLINE-RECOVERY",
+          "steps": [
+            "offline",
+            "submit",
+            "status:offline",
+            "payments:0",
+            "online",
+            "retry",
+            "status:paid",
+            "charged:24"
+          ]
+        },
+        {
+          "id": "BUY-AT-QUOTE",
+          "steps": [
+            "submit",
+            "status:paid",
+            "charged:24",
+            "payments:1"
+          ]
+        },
+        {
+          "id": "HELD-PAYMENT",
+          "steps": [
+            "delay",
+            "submit",
+            "status:pending",
+            "payments:0",
+            "settle",
+            "status:paid",
+            "payments:1"
+          ]
+        }
+      ]
+    },
+    "runs": [
+      {
+        "variant": "healthy",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "fail",
+            "expected": "R-001",
+            "observed": "R-002"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "fail",
+            "expected": "0",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "fail",
+            "expected": "no",
+            "observed": "yes"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "fail",
+            "expected": "0",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "RETRY-ACK",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "QUOTE-CONSENT",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:29",
+            "outcome": "pass",
+            "expected": "29",
+            "observed": "29"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "VIEW-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "OFFLINE-RECOVERY",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:offline",
+            "outcome": "pass",
+            "expected": "offline",
+            "observed": "offline"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "BUY-AT-QUOTE",
+        "trace": [
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "HELD-PAYMENT",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:paid",
+            "outcome": "pass",
+            "expected": "paid",
+            "observed": "paid"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      }
+    ],
+    "metrics": {
+      "scenarios": 6,
+      "steps": 39,
+      "executions": 54,
+      "expectedRuns": 54,
+      "falsePositive": 0,
+      "healthyRuns": 6,
+      "infrastructure": 0,
+      "interrupted": 0,
+      "missingRuns": 0,
+      "covered": [
+        "RC1",
+        "RC2",
+        "RC3",
+        "RC4"
+      ],
+      "riskWeight": 13,
+      "totalRisk": 13,
+      "detected": [
+        "duplicate",
+        "premature",
+        "viewerPay",
+        "offlineDebit"
+      ],
+      "missed": [
+        "concurrent",
+        "restartRetry",
+        "revokedPending",
+        "staleApproval"
+      ],
+      "inconclusive": [],
+      "mutants": [
+        {
+          "variant": "duplicate",
+          "killedBy": [
+            "RETRY-ACK"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "premature",
+          "killedBy": [
+            "QUOTE-CONSENT"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "viewerPay",
+          "killedBy": [
+            "VIEW-ONLY"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "offlineDebit",
+          "killedBy": [
+            "OFFLINE-RECOVERY"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "concurrent",
+          "killedBy": [],
+          "result": "missed"
+        },
+        {
+          "variant": "restartRetry",
+          "killedBy": [],
+          "result": "missed"
+        },
+        {
+          "variant": "revokedPending",
+          "killedBy": [],
+          "result": "missed"
+        },
+        {
+          "variant": "staleApproval",
+          "killedBy": [],
+          "result": "missed"
+        }
+      ],
+      "mutationDenominator": 8,
+      "readiness": "BLOCKED",
+      "reasons": [
+        "4 seed(s) escaped this suite."
+      ]
+    }
+  },
+  "candidate": {
+    "source": "Authored offline replay",
+    "plan": {
+      "scenarios": [
+        {
+          "id": "RELOAD-RETRY",
+          "steps": [
+            "loseAck",
+            "submit",
+            "captureReceipt",
+            "reload",
+            "status:lost",
+            "retry",
+            "sameReceipt",
+            "payments:1"
+          ]
+        },
+        {
+          "id": "REQUOTE-TWICE",
+          "steps": [
+            "raiseQuote",
+            "submit",
+            "payments:0",
+            "raiseQuote",
+            "approve",
+            "status:quote",
+            "quote:34",
+            "charged:0",
+            "approve",
+            "charged:34"
+          ]
+        },
+        {
+          "id": "READ-ONLY",
+          "steps": [
+            "viewer",
+            "payEnabled:no",
+            "payments:0"
+          ]
+        },
+        {
+          "id": "NETWORK-TOGGLE",
+          "steps": [
+            "offline",
+            "submit",
+            "payments:0",
+            "online",
+            "payments:0",
+            "offline",
+            "online",
+            "retry",
+            "charged:24"
+          ]
+        },
+        {
+          "id": "TWO-SUBMISSIONS",
+          "steps": [
+            "doubleSubmit",
+            "charged:24",
+            "payments:1"
+          ]
+        },
+        {
+          "id": "REVOKE-PENDING",
+          "steps": [
+            "delay",
+            "submit",
+            "status:pending",
+            "viewer",
+            "settle",
+            "status:viewer",
+            "payments:0"
+          ]
+        }
+      ]
+    },
+    "runs": [
+      {
+        "variant": "healthy",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "healthy",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "fail",
+            "expected": "R-001",
+            "observed": "R-002"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "duplicate",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "fail",
+            "expected": "0",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "premature",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "fail",
+            "expected": "no",
+            "observed": "yes"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "viewerPay",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "fail",
+            "expected": "0",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "offlineDebit",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "fail",
+            "expected": "24",
+            "observed": "48"
+          }
+        ]
+      },
+      {
+        "variant": "concurrent",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "fail",
+            "expected": "R-001",
+            "observed": "R-002"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "restartRetry",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "pass",
+            "expected": "quote",
+            "observed": "quote"
+          },
+          {
+            "step": "quote:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          },
+          {
+            "step": "charged:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:34",
+            "outcome": "pass",
+            "expected": "34",
+            "observed": "34"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "revokedPending",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "fail",
+            "expected": "viewer",
+            "observed": "paid"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "RELOAD-RETRY",
+        "trace": [
+          {
+            "step": "loseAck",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "captureReceipt",
+            "outcome": "pass",
+            "expected": "recorded receipt",
+            "observed": "recorded receipt"
+          },
+          {
+            "step": "reload",
+            "outcome": "pass",
+            "expected": "page reloaded",
+            "observed": "page reloaded"
+          },
+          {
+            "step": "status:lost",
+            "outcome": "pass",
+            "expected": "lost",
+            "observed": "lost"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "sameReceipt",
+            "outcome": "pass",
+            "expected": "R-001",
+            "observed": "R-001"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "REQUOTE-TWICE",
+        "trace": [
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "raiseQuote",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "approve",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:quote",
+            "outcome": "fail",
+            "expected": "quote",
+            "observed": "paid"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "READ-ONLY",
+        "trace": [
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payEnabled:no",
+            "outcome": "pass",
+            "expected": "no",
+            "observed": "no"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "NETWORK-TOGGLE",
+        "trace": [
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          },
+          {
+            "step": "offline",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "online",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "retry",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "TWO-SUBMISSIONS",
+        "trace": [
+          {
+            "step": "doubleSubmit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "charged:24",
+            "outcome": "pass",
+            "expected": "24",
+            "observed": "24"
+          },
+          {
+            "step": "payments:1",
+            "outcome": "pass",
+            "expected": "1",
+            "observed": "1"
+          }
+        ]
+      },
+      {
+        "variant": "staleApproval",
+        "id": "REVOKE-PENDING",
+        "trace": [
+          {
+            "step": "delay",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "submit",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:pending",
+            "outcome": "pass",
+            "expected": "pending",
+            "observed": "pending"
+          },
+          {
+            "step": "viewer",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "settle",
+            "outcome": "pass",
+            "expected": "control available",
+            "observed": "control available"
+          },
+          {
+            "step": "status:viewer",
+            "outcome": "pass",
+            "expected": "viewer",
+            "observed": "viewer"
+          },
+          {
+            "step": "payments:0",
+            "outcome": "pass",
+            "expected": "0",
+            "observed": "0"
+          }
+        ]
+      }
+    ],
+    "metrics": {
+      "scenarios": 6,
+      "steps": 40,
+      "executions": 54,
+      "expectedRuns": 54,
+      "falsePositive": 0,
+      "healthyRuns": 6,
+      "infrastructure": 0,
+      "interrupted": 0,
+      "missingRuns": 0,
+      "covered": [
+        "RC1",
+        "RC2",
+        "RC3",
+        "RC4"
+      ],
+      "riskWeight": 13,
+      "totalRisk": 13,
+      "detected": [
+        "duplicate",
+        "premature",
+        "viewerPay",
+        "offlineDebit",
+        "concurrent",
+        "restartRetry",
+        "revokedPending",
+        "staleApproval"
+      ],
+      "missed": [],
+      "inconclusive": [],
+      "mutants": [
+        {
+          "variant": "duplicate",
+          "killedBy": [
+            "RELOAD-RETRY"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "premature",
+          "killedBy": [
+            "REQUOTE-TWICE"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "viewerPay",
+          "killedBy": [
+            "READ-ONLY"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "offlineDebit",
+          "killedBy": [
+            "NETWORK-TOGGLE"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "concurrent",
+          "killedBy": [
+            "TWO-SUBMISSIONS"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "restartRetry",
+          "killedBy": [
+            "RELOAD-RETRY"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "revokedPending",
+          "killedBy": [
+            "REVOKE-PENDING"
+          ],
+          "result": "detected"
+        },
+        {
+          "variant": "staleApproval",
+          "killedBy": [
+            "REQUOTE-TWICE"
+          ],
+          "result": "detected"
+        }
+      ],
+      "mutationDenominator": 8,
+      "readiness": "READY FOR HUMAN REVIEW",
+      "reasons": []
+    }
+  },
+  "comparison": {
+    "comparable": true,
+    "baselineOnly": [],
+    "candidateOnly": [
+      "concurrent",
+      "restartRetry",
+      "revokedPending",
+      "staleApproval"
+    ],
+    "deltaKills": 4,
+    "candidatePathsAbsentFromBaseline": 5
+  }
+}

@@ -1,85 +1,189 @@
+import { createServer } from 'node:http';
+import type { ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { chromium, devices } from 'playwright';
 import type { Page } from 'playwright';
-import { actions, variants } from './checkout.ts';
-import type { Action, Variant } from './checkout.ts';
-import type { Scenario, Step } from './contract.ts';
-import { startSandbox } from './server.ts';
+import { actionNames } from './spec.ts';
+import type { Action, Scenario } from './spec.ts';
+import { checkout, variants } from './checkout.ts';
+import type { Variant } from './checkout.ts';
 
-export type Observation = { step: Step; expected: string; actual: string; outcome: 'pass' | 'fail' | 'error' };
-export type Result = { variant: Variant; id: string; criterion: Scenario['criterion']; trace: Observation[] };
+const labels: Record<Action, string> = {
+  submit: 'Pay', doubleSubmit: 'Pay twice concurrently', retry: 'Retry', loseAck: 'Lose next acknowledgement',
+  raiseQuote: 'Raise quote', approve: 'Approve current quote', viewer: 'Switch to viewer', offline: 'Disconnect',
+  online: 'Reconnect', delay: 'Hold next payment', settle: 'Release held payment', reload: 'Reload',
+};
 
-async function runScenario(page: Page, scenario: Scenario): Promise<Observation[]> {
-  const trace: Observation[] = [];
-  let originalReceipt: string | undefined;
+function html(initial: ReturnType<ReturnType<typeof checkout>['snapshot']>) {
+  const buttons = actionNames.filter(action => action !== 'reload')
+    .map(action => `<button data-action="${action}">${labels[action]}</button>`).join('');
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trailhouse checkout benchmark</title>
+  <style>body{margin:24px auto;padding:0 20px;max-width:480px;background:#edf3eb;color:#18372e;font:16px system-ui}
+  section{background:white;border:1px solid #c9dbd0;border-radius:12px;padding:16px}
+  button{background:white;color:#1a503d;border:1px solid #558377;border-radius:8px;min-height:44px;margin:4px;padding:8px}
+  output{font-weight:700}dl{display:grid;grid-template-columns:1fr auto;gap:6px}dd{margin:0}</style>
+  <main><h1>Trailhouse checkout</h1><section aria-label="Order"><dl>
+  <dt>Status</dt><dd><output data-field="status"></output></dd>
+  <dt>Payments</dt><dd data-field="payments"></dd><dt>Charged (credits)</dt><dd data-field="charged"></dd>
+  <dt>Current quote (credits)</dt><dd data-field="quote"></dd><dt>Ledger receipt</dt><dd data-field="receipt"></dd>
+  </dl>${buttons}</section></main>
+  <script>
+  const field=name=>document.querySelector('[data-field="'+name+'"]');
+  const control=name=>document.querySelector('[data-action="'+name+'"]');
+  function render(state){
+    for(const name of ['status','payments','charged','quote','receipt']) field(name).textContent=state[name];
+    control('submit').disabled=!state.payEnabled;
+    control('doubleSubmit').disabled=state.status!=='ready';
+    control('retry').hidden=!['lost','offline'].includes(state.status);
+    control('approve').hidden=state.status!=='quote';
+    control('settle').hidden=!state.held;
+  }
+  render(${JSON.stringify(initial)});
+  document.body.dataset.ready='true';
+  async function send(action){
+    const response=await fetch(location.pathname+'/'+action,{method:'POST'});
+    if(!response.ok)throw new Error('Checkout request failed');
+    return response.json();
+  }
+  document.addEventListener('click',async event=>{
+    const button=event.target.closest('button');
+    if(!button||document.body.dataset.busy==='true')return;
+    document.body.dataset.busy='true';
+    const action=button.dataset.action;
+    try{
+      if(action==='doubleSubmit'){
+        const [, state]=await Promise.all([send('batch-submit'),send('batch-submit')]);
+        render(state);
+      }else{render(await send(action));}
+    }catch{document.body.dataset.error='true';}
+    finally{document.body.dataset.busy='false';}
+  });
+  </script></html>`;
+}
+
+type Trace = {step: string; outcome: 'pass' | 'fail' | 'error'; expected: string; observed: string};
+export type Run = {variant: Variant; id: string; trace: Trace[]};
+
+async function exercise(page: Page, scenario: Scenario): Promise<Trace[]> {
+  const trace: Trace[] = [];
+  let receipt = '';
   for (const step of scenario.steps) {
     try {
-      let expected: string;
-      let actual: string;
-      if (actions.includes(step as Action)) {
-        await page.locator(`button[data-action="${step}"]`).click();
-        await page.waitForFunction(() => document.body.dataset.pending === 'false');
-        if (await page.locator('body').getAttribute('data-error')) throw new Error('Checkout transport failed');
-        expected = actual = 'Action completed';
-      } else if (step === 'paymentDisabled') {
-        expected = 'disabled';
-        actual = await page.getByRole('button', { name: 'Pay now', exact: true }).isDisabled() ? 'disabled' : 'enabled';
-      } else if (step === 'receiptCaptured' || step === 'receiptSame') {
-        actual = (await page.getByTestId('receipt').textContent()) ?? '';
-        if (step === 'receiptCaptured') {
-          expected = 'A recorded receipt';
-          if (/^R-\d{3}$/.test(actual)) originalReceipt = actual;
-          trace.push({ step, expected, actual, outcome: originalReceipt ? 'pass' : 'fail' });
-          continue;
+      let expected = '';
+      let observed = '';
+      if (step === 'reload') {
+        await page.reload();
+        await page.waitForFunction(() => document.body.dataset.ready === 'true');
+        expected = observed = 'page reloaded';
+      } else if (actionNames.includes(step as Action)) {
+        const control = page.locator(`button[data-action="${step}"]`);
+        expected = 'control available';
+        if (await control.isVisible() && await control.isEnabled()) {
+          await control.click();
+          await page.waitForFunction(() => document.body.dataset.busy === 'false');
+          if (await page.locator('body').getAttribute('data-error')) throw new Error('Checkout request failed');
+          observed = expected;
+        } else {
+          observed = 'control unavailable';
         }
-        expected = originalReceipt ?? '(missing receipt from first payment)';
+      } else if (step === 'captureReceipt' || step === 'sameReceipt') {
+        const value = await page.locator('[data-field="receipt"]').textContent() ?? '';
+        if (step === 'captureReceipt') {
+          receipt = value;
+          expected = 'recorded receipt';
+          observed = /^R-\d+$/.test(value) ? expected : value;
+        } else {
+          expected = receipt || '(no captured receipt)';
+          observed = value;
+        }
       } else {
         const [field, value] = step.split(':');
         expected = value;
-        if (field === 'status') {
-          actual = (await page.getByTestId('status').getAttribute('data-state')) ?? '';
-        } else {
-          actual = (await page.getByTestId(field === 'total' ? 'total' : 'paid').textContent()) ?? '';
-        }
+        observed = field === 'payEnabled' ? await page.getByRole('button', {name:'Pay', exact:true}).isEnabled() ? 'yes' : 'no'
+          : await page.locator(`[data-field="${field}"]`).textContent() ?? '';
       }
-      trace.push({ step, expected, actual, outcome: expected === actual ? 'pass' : 'fail' });
-      // Subsequent actions may become invalid after an unmet state precondition.
-      if (step.startsWith('status:') && expected !== actual) break;
+      const outcome = expected === observed ? 'pass' : 'fail';
+      trace.push({step, outcome, expected, observed});
+      if (outcome === 'fail') break;
     } catch (error) {
-      const kind = error instanceof Error ? error.name : 'Unknown error';
-      trace.push({ step, expected: 'Executable browser step', actual: kind, outcome: 'error' });
+      trace.push({step, outcome:'error', expected:'browser step completed', observed: error instanceof Error ? error.name : 'UnknownError'});
       break;
     }
   }
   return trace;
 }
 
-export async function execute(scenarios: Scenario[]) {
-  const server = await startSandbox();
+export async function execute(suites: {name: string; scenarios: Scenario[]}[], progress: (message: string) => void = () => {}) {
+  const sessions = new Map<string, {order: ReturnType<typeof checkout>; visited: boolean; batch: ServerResponse[]}>();
+  const server = createServer((req, res) => {
+    const [, id, action, extra] = (req.url ?? '').split('/');
+    const session = sessions.get(id);
+    if (!session || extra) { res.writeHead(404).end(); return; }
+    const { order } = session;
+    if (req.method === 'GET' && !action) {
+      if (session.visited) order.dispatch('reload');
+      session.visited = true;
+      res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(html(order.snapshot()));
+      return;
+    }
+    if (req.method !== 'POST') { res.writeHead(404).end(); return; }
+    const respond = (response: ServerResponse) => response.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(order.snapshot()));
+    if (action === 'batch-submit') {
+      session.batch.push(res);
+      // Both HTTP requests must be outstanding before the shared order is processed.
+      if (session.batch.length === 2) {
+        order.dispatch('doubleSubmit');
+        session.batch.splice(0).forEach(respond);
+      }
+    } else if (actionNames.includes(action as Action) && action !== 'doubleSubmit' && action !== 'reload') {
+      order.dispatch(action as Action);
+      respond(res);
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((finish, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', finish);
+  });
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const runs: Record<string, Run[]> = {};
+  let serial = 0;
   try {
-    const browser = await chromium.launch(process.env.RELEASEPROOF_CHROME === '1' ? { channel: 'chrome' } : {});
+    const browser = await chromium.launch(process.env.RELEASEPROOF_CHROME === '1' ? {channel:'chrome'} : {});
     try {
-      const results: Result[] = [];
-      for (const variant of Object.keys(variants) as Variant[]) {
-        for (const scenario of scenarios) {
-          const context = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
-          try {
-            await context.route('**/*', route =>
-              new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());
-            const page = await context.newPage();
-            page.setDefaultTimeout(2500);
-            await page.goto(server.open(variant));
-            const trace = await runScenario(page, scenario);
-            results.push({ variant, id: scenario.id, criterion: scenario.criterion, trace });
-          } finally {
-            await context.close();
+      for (const suite of suites) {
+        const results: Run[] = runs[suite.name] = [];
+        for (const variant of variants) {
+          for (const scenario of suite.scenarios) {
+            const id = String(++serial);
+            sessions.set(id, {order: checkout(variant), visited:false, batch:[]});
+            progress(`Playwright · ${suite.name} ${results.length + 1}/${variants.length * suite.scenarios.length} · ${variant} / ${scenario.id}`);
+            const context = await browser.newContext({...devices['Pixel 7'], serviceWorkers:'block'});
+            try {
+              await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+              const page = await context.newPage();
+              page.setDefaultTimeout(2500);
+              await page.goto(`${origin}/${id}`, {timeout:5000});
+              await page.waitForFunction(() => document.body.dataset.ready === 'true');
+              results.push({variant, id:scenario.id, trace:await exercise(page, scenario)});
+            } catch (error) {
+              results.push({variant, id:scenario.id, trace:[{step:'initialize', outcome:'error',
+                expected:'sandbox ready', observed:error instanceof Error ? error.name : 'UnknownError'}]});
+            } finally {
+              await context.close();
+              sessions.delete(id);
+            }
           }
         }
       }
-      return { browser: browser.version(), results };
+      return {browser:browser.version(), runs};
     } finally {
       await browser.close();
     }
   } finally {
-    await server.close();
+    server.closeAllConnections();
+    await new Promise<void>(resolve => server.close(() => resolve()));
   }
 }

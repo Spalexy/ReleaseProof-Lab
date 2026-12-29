@@ -1,3 +1,7 @@
 node_modules/
 .releaseproof/
 artifacts/local/
+.DS_Store
+.env
+.env.*
+*.log

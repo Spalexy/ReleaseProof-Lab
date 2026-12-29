@@ -9,9 +9,7 @@
   "scripts": {
     "demo": "node src/main.ts",
     "check": "tsc --noEmit",
-    "test": "npm run check && node --test test/*.test.ts",
-    "sandbox": "node src/preview.ts",
-    "triage:retry": "node src/triage-retry.ts"
+    "test": "npm run check && node --test test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

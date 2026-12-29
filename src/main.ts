@@ -1,78 +1,98 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { adversarial, replay } from '../fixtures/replay.ts';
+import { baseline, replay } from '../fixtures/replay.ts';
 import { execute } from './browser.ts';
-import type { Result } from './browser.ts';
-import { evaluate } from './gate.ts';
-import { livePlan, liveTriage, model, promptVersion, triagePromptVersion } from './live.ts';
+import { assess, compare } from './compare.ts';
+import { model, promptVersion, requestPlan } from './planner.ts';
 import { render } from './report.ts';
 import type { Report } from './report.ts';
-import { replayTriage } from './triage.ts';
 import { validate } from './validate.ts';
 
 const args = process.argv.slice(2);
 const live = args.includes('--live');
+const medium = args.includes('--medium');
 const snapshot = args.includes('--snapshot');
-const useLiveTriage = args.includes('--live-triage');
-if (args.some(arg => !['--live', '--snapshot', '--live-triage'].includes(arg))
-  || (snapshot && live) || (useLiveTriage && !live)) {
-  throw new Error('Usage: npm run demo -- [--snapshot | --live [--live-triage]]');
+if (args.some(arg => !['--live', '--medium', '--snapshot'].includes(arg))
+  || (live && snapshot) || (medium && !live)) {
+  throw new Error('Usage: npm run demo -- [--live [--medium] | --snapshot]');
 }
-const output = snapshot ? 'artifacts' : 'artifacts/local';
-const checked = Object.entries(adversarial).map(([name, value]) => {
-  const result = validate(value);
-  return { name, blocked: evaluate(result.plan, [], result.issues).decisions.every(d => d.status === 'BLOCKED')
-    && result.plan === undefined, issues: result.issues };
-});
+const mode = live ? 'live' : 'replay';
+const effort = medium ? 'medium' : 'low';
+const output = snapshot ? 'artifacts' : join('artifacts/local', mode);
+const stem = snapshot ? 'replay' : 'report';
 
-let validated: ReturnType<typeof validate>;
-let source = 'Authored offline replay';
+let stage = '';
+const start = performance.now();
+function print(message: string) {
+  console.error(`[${Math.floor((performance.now() - start) / 1000)}s] ${message}`);
+}
+const heartbeat = setInterval(() => print(stage), 5000);
+heartbeat.unref();
+function progress(message: string) {
+  stage = message;
+  print(message);
+  heartbeat.refresh();
+}
+
+progress('ReleaseProof · Validating the precommitted manual baseline');
+const manual = validate(baseline);
+if (!manual.plan) throw new Error(manual.issues.join(' '));
+let proposed: ReturnType<typeof validate>;
+let rejectedPlan: unknown;
+let source = live ? `Codex CLI · requested ${model} / ${effort}` : 'Authored offline replay';
 try {
-  const candidate = live ? await livePlan() : replay;
-  if (live) source = `Codex CLI response · requested ${model} / low`;
-  validated = validate(candidate);
+  let input: unknown = replay;
+  if (live) {
+    progress('Waiting for one autonomous test plan from Codex CLI');
+    input = await requestPlan(effort, progress);
+  } else {
+    progress('Loading authored offline replay');
+  }
+  progress('Validating allowed actions, observations and business preconditions');
+  proposed = validate(input);
+  if (live && !proposed.plan) rejectedPlan = input;
 } catch (error) {
-  source = `Codex CLI unavailable · requested ${model} / low`;
-  validated = { issues: [error instanceof Error ? error.message : String(error)] };
+  source += ' · planner unavailable';
+  proposed = {issues:[error instanceof Error ? error.message : String(error)], claims:{}, plan:undefined};
 }
-
-let results: Result[] = [];
-let browser = 'not launched';
-if (validated.plan) {
-  try {
-    ({ results, browser } = await execute(validated.plan.scenarios));
-  } catch (error) {
-    const name = error instanceof Error ? error.name : 'Unknown error';
-    validated.issues.push(`Browser execution failed (${name}). See terminal diagnostics.`);
-    console.error(error);
-  }
+progress(proposed.plan ? 'Plan accepted. Starting Chromium' : 'Candidate plan rejected. Running baseline only.');
+let execution: Awaited<ReturnType<typeof execute>> = {browser:'unavailable', runs:{}};
+let browserError: string | undefined;
+try {
+  const suites = [{name:'baseline', scenarios:manual.plan.scenarios}];
+  if (proposed.plan) suites.push({name:'candidate', scenarios:proposed.plan.scenarios});
+  execution = await execute(suites, progress);
+} catch (error) {
+  browserError = error instanceof Error ? error.message : String(error);
+  console.error(browserError);
 }
-const assessment = evaluate(validated.plan, results, validated.issues);
-let triage = live ? [] : replayTriage(assessment.findings);
-let triageSource = live ? 'No AI triage requested' : 'Authored hypotheses matched to observed evidence';
-if (useLiveTriage && assessment.findings.length) {
-  try {
-    triage = await liveTriage(assessment.findings);
-    triageSource = `Codex CLI response · requested ${model} / low · ${triagePromptVersion}`;
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    triageSource = `Live triage rejected or unavailable · ${reason}`;
-    console.error(reason);
-    process.exitCode = 1;
-  }
-}
+const baselineRuns = execution.runs.baseline ?? [];
+const candidateRuns = execution.runs.candidate ?? [];
+const baseScore = assess(manual.plan, manual.claims, baselineRuns, browserError ? [browserError] : []);
+const score = assess(proposed.plan, proposed.claims, candidateRuns, proposed.issues.concat(browserError ? [browserError] : []));
 const report: Report = {
-  generatedAt: new Date().toISOString(), version: promptVersion, platform: `${process.platform}/${process.arch}`,
-  browser, source, triageSource, adversarial: checked, triage, plan: validated.plan, assessment, results,
+  version:promptVersion, mode, generatedAt:new Date().toISOString(), browser:execution.browser,
+  platform:`${process.platform}/${process.arch}`, browserError,
+  baseline:{source:'Fixed manual baseline', plan:manual.plan, runs:baselineRuns, metrics:baseScore},
+  candidate:{source, plan:proposed.plan, runs:candidateRuns, metrics:score},
+  comparison:compare(baseScore, score, manual.plan, proposed.plan), rejectedPlan,
 };
-await mkdir(output, { recursive: true });
-await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-await writeFile(join(output, 'report.html'), render(report));
-console.log(source);
-console.table(assessment.metrics);
-for (const decision of assessment.decisions) console.log(`${decision.variant}: ${decision.status}`);
-for (const issue of assessment.runtimeIssues) console.error(issue);
-console.log(`Evidence: ${output}/report.html and ${output}/report.json`);
-if (assessment.decisions[0].status !== 'READY FOR HUMAN REVIEW'
-  || assessment.decisions.slice(1).some(row => row.status !== 'BLOCKED')
-  || checked.some(row => !row.blocked)) process.exitCode = 1;
+progress('Writing HTML and JSON evidence');
+await mkdir(output, {recursive:true});
+await writeFile(join(output, stem + '.json'), JSON.stringify(report, null, 2) + '\n');
+await writeFile(join(output, stem + '.html'), render(report));
+clearInterval(heartbeat);
+print('Reports saved');
+console.table(suitesSummary());
+console.log(`Evidence: ${output}/${stem}.html and ${output}/${stem}.json`);
+if (baseScore.infrastructure || baseScore.falsePositive || score.readiness === 'BLOCKED') process.exitCode = 1;
+
+function suitesSummary() {
+  const entries = {baseline:baseScore, candidate:score};
+  return Object.fromEntries(Object.entries(entries).map(([label, suite]) => [label, {
+    scenarios:suite.scenarios, steps:suite.steps, executions:suite.executions,
+    mutation:suite.executions ? `${suite.detected.length}/${suite.mutationDenominator}` : "unmeasured",
+    risk:suite.healthyRuns ? `${suite.riskWeight}/${suite.totalRisk}` : "unverified",
+    falsePositive:suite.falsePositive, interrupted:suite.interrupted, readiness:suite.readiness,
+  }]));
+}
