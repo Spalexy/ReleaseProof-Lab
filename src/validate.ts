@@ -1,4 +1,4 @@
-import { actionNames, budget, stepNames } from './spec.ts';
+import { actionNames, budget, scenarioFingerprint, stepNames } from './spec.ts';
 import type { Action, Plan, Risk, Scenario } from './spec.ts';
 
 export const schema = {
@@ -116,7 +116,7 @@ export function validate(input: unknown) {
   const issues: string[] = [];
   const claims: Record<string, Risk[]> = {};
   const ids = new Set<string>();
-  const sequences = new Set<string>();
+  const fingerprints = new Set<string>();
   const candidate = input as Partial<Plan> | null;
   if (!candidate || typeof candidate !== 'object' || Object.keys(candidate).length !== 1
     || !Array.isArray(candidate.scenarios) || !candidate.scenarios.length || candidate.scenarios.length > budget.scenarios) {
@@ -125,17 +125,18 @@ export function validate(input: unknown) {
   let steps = 0;
   for (const scenario of candidate.scenarios) {
     if (!scenario || typeof scenario !== 'object' || Object.keys(scenario).length !== 2
-      || typeof scenario.id !== 'string' || !/^[A-Z][A-Z0-9-]{1,23}$/.test(scenario.id) || ids.has(scenario.id)
+      || typeof scenario.id !== 'string' || !/^[A-Z][A-Z0-9-]{1,23}$/.test(scenario.id)
       || !Array.isArray(scenario.steps) || !scenario.steps.length || scenario.steps.length > budget.stepsPerScenario
       || !scenario.steps.every(step => typeof step === 'string' && stepNames.includes(step))) {
       issues.push('Invalid scenario ID, fields, step count or action outside the allowlist.');
       continue;
     }
+    if (ids.has(scenario.id)) issues.push(`Duplicate scenario ID ${scenario.id}.`);
     ids.add(scenario.id);
     steps += scenario.steps.length;
-    const sequence = scenario.steps.filter(step => actionNames.includes(step as Action)).join('/');
-    if (sequences.has(sequence)) issues.push(`${scenario.id} duplicates another action sequence.`);
-    sequences.add(sequence);
+    const fingerprint = scenarioFingerprint(scenario);
+    if (fingerprints.has(fingerprint)) issues.push(`${scenario.id} duplicates another scenario's action and assertion sequence.`);
+    fingerprints.add(fingerprint);
     const { covered, issue } = validateScenario(scenario);
     if (issue) issues.push(issue);
     claims[scenario.id] = [...covered];

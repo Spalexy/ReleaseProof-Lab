@@ -44,4 +44,7 @@ export const setup = [
 ] as const;
 export type Action = keyof typeof actions;
 export type Scenario = {id: string; steps: string[]};
+export const scenarioFingerprint = (scenario: Scenario) => JSON.stringify(scenario.steps);
+export const receiptExpectation = 'recorded receipt';
+export const isReceipt = (value: string) => /^R-\d+$/.test(value);
 export type Plan = {scenarios: Scenario[]};

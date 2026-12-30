@@ -28,9 +28,9 @@ Open `artifacts/local/replay/report.html` in a browser. On macOS, use `open arti
 ## Read the benchmark
 
 1. **Suite quality** shows scenario and step budgets separately from browser executions. All suites cap submissions at six scenarios, 14 steps each and 72 total steps.
-2. **Seed-by-seed comparison** shows each detection, miss or inconclusive result. A seed counts only when an assertion fails on that seed and the same scenario passes on the healthy control. The denominator is all eight seeded defects. Infrastructure failures never count as detections.
+2. **Seed-by-seed comparison** shows each detection, miss or inconclusive result. A seed counts only when an assertion fails on that seed and the same scenario passes on the healthy control. The denominator is all eight seeded defects. Timeouts, missing or duplicate executions, and invalid evidence block readiness. Valid results from independent executions remain in the suite metrics.
 3. **Scenario evidence** shows the exact action and assertion traces. Compare the viewer checks across suites. The AI plan verified zero payments after revoking access during a held payment. The manual suite also checked whether a viewer could see an enabled Pay button.
-4. **Human review readiness** requires complete browser evidence, no false positives, a passing behavioral witness for each weighted risk, and no escaped seeds. Coverage weights are 5 for payment idempotency, 3 for quote consent, 3 for viewer restrictions and 2 for offline recovery. A passing witness is evidence about its tested conditions.
+4. **Human review readiness** requires complete browser evidence, no false positives, a passing behavioral witness for each weighted risk, and no escaped seeds. Coverage weights are 5 for payment idempotency, 3 for quote consent, 3 for viewer restrictions and 2 for offline recovery. A passing witness is evidence about its tested conditions. Exact duplicate action and assertion sequences are rejected even when they use different scenario IDs.
 
 ## Optional fresh live run
 

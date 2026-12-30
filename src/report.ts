@@ -1,7 +1,8 @@
-import { seeds } from './checkout.ts';
+import { seeds, variants } from './checkout.ts';
 import { budget, contract } from './spec.ts';
 import type { Run } from './browser.ts';
 import type { assess, compare } from './compare.ts';
+import { classify } from './compare.ts';
 import type { Plan } from './spec.ts';
 
 type Suite = {source: string; plan?: Plan; runs: Run[]; metrics: ReturnType<typeof assess>};
@@ -25,11 +26,15 @@ export function render(report: Report) {
   })).join('');
   const steps = (suite: Suite) => (suite.plan?.scenarios ?? []).map(scenario => {
     const runs = suite.runs.filter(run => run.id === scenario.id);
-    const evidence = runs.map(run => {
-      const mismatch = run.trace.find(item => item.outcome !== 'pass');
-      return mismatch
-        ? `<li><strong>${safe(run.variant)}</strong> · ${safe(mismatch.outcome)} · ${safe(mismatch.step)}: expected ${safe(mismatch.expected)}, observed ${safe(mismatch.observed)}</li>`
-        : `<li>${safe(run.variant)} · ${run.trace.length} observed steps passed</li>`;
+    const evidence = variants.map(variant => {
+      const found = runs.filter(run => run.variant === variant);
+      if (found.length !== 1) return `<li>${safe(variant)} · inconclusive · ${found.length ? 'duplicate executions' : 'missing execution'}</li>`;
+      const run = found[0];
+      const state = classify(run, scenario);
+      if (state === 'pass') return `<li>${safe(variant)} · ${run.trace.length} observed steps passed</li>`;
+      const details = Array.isArray(run.trace) ? run.trace.filter(item => item && item.outcome !== 'pass').map(item =>
+        ` · ${safe(item.step)}: expected ${safe(item.expected)}, observed ${safe(item.observed)}`).join('') : '';
+      return `<li><strong>${safe(variant)}</strong> · ${state}${details || ' · incomplete or invalid trace'}</li>`;
     }).join('');
     return `<details><summary>${safe(scenario.id)}</summary><p>${safe(scenario.steps.join(' → '))}</p><ul>${evidence}</ul></details>`;
   }).join('');
@@ -53,7 +58,7 @@ export function render(report: Report) {
   ${row('Seeds detected', s => an(s).executions ? `${an(s).detected.length}/${an(s).mutationDenominator}` : 'Unmeasured')}
   ${row('Weighted risk verified', s => an(s).healthyRuns ? `${an(s).riskWeight}/${an(s).totalRisk} · ${an(s).covered.join(', ')}` : 'Unverified')}
   ${row('Healthy false positives', s => an(s).healthyRuns ? `${an(s).falsePositive}/${an(s).healthyRuns}` : 'Unmeasured')}
-  ${row('Infrastructure issues', s => `${an(s).infrastructure} · ${an(s).interrupted} interrupted · ${an(s).missingRuns} missing`)}
+  ${row('Infrastructure issues', s => `${an(s).infrastructure} · ${an(s).interrupted} interrupted · ${an(s).missingRuns} missing · ${an(s).duplicateRuns} duplicate records · ${an(s).unexpectedRuns} unexpected · ${an(s).malformed} incomplete or invalid`)}
   </tbody></table></div><div class="card"><p>Candidate paths absent from baseline: ${c.candidatePathsAbsentFromBaseline ?? 'unavailable'}</p>
   <p>Delta: ${c.deltaKills ?? 'unavailable'} detected seeds. Baseline only: ${safe(c.baselineOnly?.join(', ') || (c.comparable ? 'none' : 'unavailable'))}.
   Candidate only: ${safe(c.candidateOnly?.join(', ') || (c.comparable ? 'none' : 'unavailable'))}.</p></div></section>

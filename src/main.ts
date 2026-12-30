@@ -56,16 +56,17 @@ try {
   proposed = {issues:[error instanceof Error ? error.message : String(error)], claims:{}, plan:undefined};
 }
 progress(proposed.plan ? 'Plan accepted. Starting Chromium' : 'Candidate plan rejected. Running baseline only.');
-let execution: Awaited<ReturnType<typeof execute>> = {browser:'unavailable', runs:{}};
+let execution: Awaited<ReturnType<typeof execute>> = {browser:'unavailable', runs:{}, errors:[]};
 let browserError: string | undefined;
 try {
   const suites = [{name:'baseline', scenarios:manual.plan.scenarios}];
   if (proposed.plan) suites.push({name:'candidate', scenarios:proposed.plan.scenarios});
   execution = await execute(suites, progress);
+  if (execution.errors.length) browserError = execution.errors.join('\n');
 } catch (error) {
   browserError = error instanceof Error ? error.message : String(error);
-  console.error(browserError);
 }
+if (browserError) console.error(browserError);
 const baselineRuns = execution.runs.baseline ?? [];
 const candidateRuns = execution.runs.candidate ?? [];
 const baseScore = assess(manual.plan, manual.claims, baselineRuns, browserError ? [browserError] : []);

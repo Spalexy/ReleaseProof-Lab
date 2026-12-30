@@ -3,7 +3,7 @@ import type { ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { chromium, devices } from 'playwright';
 import type { Page } from 'playwright';
-import { actionNames } from './spec.ts';
+import { actionNames, isReceipt, receiptExpectation } from './spec.ts';
 import type { Action, Scenario } from './spec.ts';
 import { checkout, variants } from './checkout.ts';
 import type { Variant } from './checkout.ts';
@@ -64,6 +64,7 @@ function html(initial: ReturnType<ReturnType<typeof checkout>['snapshot']>) {
 
 type Trace = {step: string; outcome: 'pass' | 'fail' | 'error'; expected: string; observed: string};
 export type Run = {variant: Variant; id: string; trace: Trace[]};
+const errorMessage = (error: unknown) => error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
 async function exercise(page: Page, scenario: Scenario): Promise<Trace[]> {
   const trace: Trace[] = [];
@@ -91,8 +92,8 @@ async function exercise(page: Page, scenario: Scenario): Promise<Trace[]> {
         const value = await page.locator('[data-field="receipt"]').textContent() ?? '';
         if (step === 'captureReceipt') {
           receipt = value;
-          expected = 'recorded receipt';
-          observed = /^R-\d+$/.test(value) ? expected : value;
+          expected = receiptExpectation;
+          observed = value;
         } else {
           expected = receipt || '(no captured receipt)';
           observed = value;
@@ -103,11 +104,12 @@ async function exercise(page: Page, scenario: Scenario): Promise<Trace[]> {
         observed = field === 'payEnabled' ? await page.getByRole('button', {name:'Pay', exact:true}).isEnabled() ? 'yes' : 'no'
           : await page.locator(`[data-field="${field}"]`).textContent() ?? '';
       }
-      const outcome = expected === observed ? 'pass' : 'fail';
+      const matches = step === 'captureReceipt' ? isReceipt(observed) : expected === observed;
+      const outcome = matches ? 'pass' : 'fail';
       trace.push({step, outcome, expected, observed});
       if (outcome === 'fail') break;
     } catch (error) {
-      trace.push({step, outcome:'error', expected:'browser step completed', observed: error instanceof Error ? error.name : 'UnknownError'});
+      trace.push({step, outcome:'error', expected:'browser step completed', observed:errorMessage(error)});
       break;
     }
   }
@@ -149,10 +151,13 @@ export async function execute(suites: {name: string; scenarios: Scenario[]}[], p
   });
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const runs: Record<string, Run[]> = {};
+  const errors: string[] = [];
+  let browserVersion = 'unavailable';
   let serial = 0;
   try {
     const browser = await chromium.launch(process.env.RELEASEPROOF_CHROME === '1' ? {channel:'chrome'} : {});
     try {
+      browserVersion = browser.version();
       for (const suite of suites) {
         const results: Run[] = runs[suite.name] = [];
         for (const variant of variants) {
@@ -160,30 +165,45 @@ export async function execute(suites: {name: string; scenarios: Scenario[]}[], p
             const id = String(++serial);
             sessions.set(id, {order: checkout(variant), visited:false, batch:[]});
             progress(`Playwright · ${suite.name} ${results.length + 1}/${variants.length * suite.scenarios.length} · ${variant} / ${scenario.id}`);
-            const context = await browser.newContext({...devices['Pixel 7'], serviceWorkers:'block'});
+            let context: Awaited<ReturnType<typeof browser.newContext>> | undefined;
+            let trace: Trace[] = [];
             try {
+              context = await browser.newContext({...devices['Pixel 7'], serviceWorkers:'block'});
               await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
               const page = await context.newPage();
               page.setDefaultTimeout(2500);
               await page.goto(`${origin}/${id}`, {timeout:5000});
               await page.waitForFunction(() => document.body.dataset.ready === 'true');
-              results.push({variant, id:scenario.id, trace:await exercise(page, scenario)});
+              trace = await exercise(page, scenario);
             } catch (error) {
-              results.push({variant, id:scenario.id, trace:[{step:'initialize', outcome:'error',
-                expected:'sandbox ready', observed:error instanceof Error ? error.name : 'UnknownError'}]});
+              trace.push({step:'initialize', outcome:'error', expected:'sandbox ready', observed:errorMessage(error)});
             } finally {
-              await context.close();
+              try {
+                await context?.close();
+              } catch (error) {
+                trace.push({step:'close context', outcome:'error', expected:'browser context closed', observed:errorMessage(error)});
+              }
               sessions.delete(id);
             }
+            results.push({variant, id:scenario.id, trace});
           }
         }
       }
-      return {browser:browser.version(), runs};
     } finally {
-      await browser.close();
+      try {
+        await browser.close();
+      } catch (error) {
+        errors.push(`Closing Chromium failed: ${errorMessage(error)}`);
+      }
     }
+  } catch (error) {
+    errors.push(`Browser execution stopped: ${errorMessage(error)}`);
   } finally {
     server.closeAllConnections();
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>(resolve => server.close(error => {
+      if (error) errors.push(`Closing the sandbox server failed: ${errorMessage(error)}`);
+      resolve();
+    }));
   }
+  return {browser:browserVersion, runs, errors};
 }
