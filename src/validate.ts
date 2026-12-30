@@ -112,18 +112,19 @@ function validateScenario(scenario: Scenario) {
   return { covered, issue: '' };
 }
 
-export function validate(input: unknown) {
+export function validate(input: unknown, {localIds = false} = {}) {
   const issues: string[] = [];
   const claims: Record<string, Risk[]> = {};
   const ids = new Set<string>();
   const fingerprints = new Set<string>();
+  const scenarios: Scenario[] = [];
   const candidate = input as Partial<Plan> | null;
   if (!candidate || typeof candidate !== 'object' || Object.keys(candidate).length !== 1
     || !Array.isArray(candidate.scenarios) || !candidate.scenarios.length || candidate.scenarios.length > budget.scenarios) {
     return { issues: ['Expected a bounded scenarios array and no extra fields.'], claims };
   }
   let steps = 0;
-  for (const scenario of candidate.scenarios) {
+  for (const [index, scenario] of candidate.scenarios.entries()) {
     if (!scenario || typeof scenario !== 'object' || Object.keys(scenario).length !== 2
       || typeof scenario.id !== 'string' || !/^[A-Z][A-Z0-9-]{1,23}$/.test(scenario.id)
       || !Array.isArray(scenario.steps) || !scenario.steps.length || scenario.steps.length > budget.stepsPerScenario
@@ -131,16 +132,18 @@ export function validate(input: unknown) {
       issues.push('Invalid scenario ID, fields, step count or action outside the allowlist.');
       continue;
     }
-    if (ids.has(scenario.id)) issues.push(`Duplicate scenario ID ${scenario.id}.`);
+    const local = {id:localIds ? `PLAN-${index + 1}` : scenario.id, steps:scenario.steps};
+    if (ids.has(scenario.id)) issues.push(`Duplicate scenario ID ${local.id}.`);
     ids.add(scenario.id);
     steps += scenario.steps.length;
     const fingerprint = scenarioFingerprint(scenario);
-    if (fingerprints.has(fingerprint)) issues.push(`${scenario.id} duplicates another scenario's action and assertion sequence.`);
+    if (fingerprints.has(fingerprint)) issues.push(`${local.id} duplicates another scenario's action and assertion sequence.`);
     fingerprints.add(fingerprint);
-    const { covered, issue } = validateScenario(scenario);
+    const { covered, issue } = validateScenario(local);
     if (issue) issues.push(issue);
-    claims[scenario.id] = [...covered];
+    claims[local.id] = [...covered];
+    scenarios.push(local);
   }
   if (steps > budget.totalSteps) issues.push('Plan exceeds the aggregate step budget.');
-  return { issues, claims, plan: issues.length ? undefined : candidate as Plan };
+  return { issues, claims, plan: issues.length ? undefined : {scenarios} };
 }

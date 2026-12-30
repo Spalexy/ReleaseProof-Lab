@@ -1,15 +1,13 @@
 import { seeds, variants } from './checkout.ts';
-import { budget, contract } from './spec.ts';
-import type { Run } from './browser.ts';
-import type { assess, compare } from './compare.ts';
+import { contract } from './spec.ts';
+import type { compare, evaluateSuite } from './compare.ts';
 import { classify } from './compare.ts';
-import type { Plan } from './spec.ts';
+import type { Provenance } from './provenance.ts';
 
-type Suite = {source: string; plan?: Plan; runs: Run[]; metrics: ReturnType<typeof assess>};
+type Suite = {source: string} & ReturnType<typeof evaluateSuite>;
 export type Report = {
-  version: string; generatedAt: string; mode: 'live' | 'replay' | 'repair' | 'repair-followup'; browser: string; platform: string;
-  baseline: Suite; candidate: Suite; comparison: ReturnType<typeof compare>; browserError?: string; rejectedPlan?: unknown;
-  repairOf?: {report: string; sha256: string; validationIssues: string[]};
+  schemaVersion: number; runId: string; generatedAt: string; provenance: Provenance; browser: string; platform: string;
+  baseline: Suite; candidate: Suite; comparison: ReturnType<typeof compare>;
 };
 const safe = (value: string | number) => String(value).replace(/[&<>"']/g, symbol =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[symbol] ?? symbol));
@@ -17,6 +15,7 @@ const safe = (value: string | number) => String(value).replace(/[&<>"']/g, symbo
 export function render(report: Report) {
   const suites = [report.baseline, report.candidate];
   const { comparison: c } = report;
+  const { budget } = report.provenance;
   const an = (suite: Suite) => suite.metrics;
   const row = (label: string, val: (suite: Suite) => string | number) =>
     `<tr><th scope="row">${safe(label)}</th>${suites.map(suite => `<td>${safe(val(suite))}</td>`).join('')}</tr>`;
@@ -50,26 +49,38 @@ export function render(report: Report) {
   summary{cursor:pointer;font-weight:650}p,li{overflow-wrap:anywhere}
   </style></head><body><header><div><strong>ReleaseProof Lab</strong><h1>Which suite catches the regressions?</h1>
   <p>${safe(report.candidate.source)} · ${safe(report.platform)} · Chromium ${safe(report.browser)}</p></div></header>
-  <main><section><h2>Suite quality</h2><p>Shared budget: ${budget.scenarios} scenarios, ${budget.stepsPerScenario} steps per scenario, ${budget.totalSteps} total steps.
+  <main><section><h2>Selected build behavior</h2><div class="tables"><table>
+  <thead><tr><th>Measure</th><th>Manual baseline</th><th>Candidate</th></tr></thead><tbody>
+  ${row('Synthetic build', s => s.build.target)}
+  ${row('Observed behavior', s => s.build.status)}
+  ${row('Evidence status', s => s.build.evidenceStatus)}
+  ${row('Scenarios passed (passed / expected)', s => `${s.build.passed}/${s.build.expectedRuns}`)}
+  ${row('Scenarios with assertion failures', s => s.build.failures)}
+  ${row('Build findings', s => s.build.reasons.join(' ') || 'All planned assertions passed.')}
+  </tbody></table></div><p>Build checks use the selected variant’s browser traces. Results describe the assertions exercised by each suite.</p></section>
+  <section><h2>Suite quality</h2><p>Shared budget: ${budget.scenarios} scenarios, ${budget.stepsPerScenario} steps per scenario, ${budget.totalSteps} total steps.
   Mutation score uses all eight seeded variants as denominator.</p><div class="tables"><table>
   <thead><tr><th>Measure</th><th>Manual baseline</th><th>Candidate</th></tr></thead><tbody>
   ${row('Unique scenarios', s => an(s).scenarios)}${row('Planned steps', s => an(s).steps)}
-  ${row('Executions (observed / expected)', s => `${an(s).executions}/${an(s).expectedRuns}`)}
-  ${row('Seeds detected', s => an(s).executions ? `${an(s).detected.length}/${an(s).mutationDenominator}` : 'Unmeasured')}
-  ${row('Weighted risk verified', s => an(s).healthyRuns ? `${an(s).riskWeight}/${an(s).totalRisk} · ${an(s).covered.join(', ')}` : 'Unverified')}
-  ${row('Healthy false positives', s => an(s).healthyRuns ? `${an(s).falsePositive}/${an(s).healthyRuns}` : 'Unmeasured')}
+  ${row('Quality status', s => an(s).status)}
+  ${row('Benchmark evidence', s => an(s).evidenceStatus)}
+  ${row('Executions (records / unique expected IDs observed / expected)', s => `${an(s).executions}/${an(s).uniqueExecutions}/${an(s).expectedRuns}`)}
+  ${row('Seeds detected', s => `${an(s).detected.length}/${an(s).mutationDenominator}`)}
+  ${row('Weighted risk verified', s => `${an(s).riskWeight}/${an(s).totalRisk} · ${an(s).covered.join(', ') || 'no passing witness'}`)}
+  ${row('Healthy false positives (failures / measured / expected)', s => `${an(s).falsePositive}/${an(s).healthyMeasured}/${an(s).healthyExpected}`)}
   ${row('Infrastructure issues', s => `${an(s).infrastructure} · ${an(s).interrupted} interrupted · ${an(s).missingRuns} missing · ${an(s).duplicateRuns} duplicate records · ${an(s).unexpectedRuns} unexpected · ${an(s).malformed} incomplete or invalid`)}
+  ${row('Suite findings', s => an(s).reasons.join(' ') || 'All benchmark criteria met.')}
   </tbody></table></div><div class="card"><p>Candidate paths absent from baseline: ${c.candidatePathsAbsentFromBaseline ?? 'unavailable'}</p>
   <p>Delta: ${c.deltaKills ?? 'unavailable'} detected seeds. Baseline only: ${safe(c.baselineOnly?.join(', ') || (c.comparable ? 'none' : 'unavailable'))}.
   Candidate only: ${safe(c.candidateOnly?.join(', ') || (c.comparable ? 'none' : 'unavailable'))}.</p></div></section>
   <section><h2>Seed-by-seed comparison</h2><div class="tables"><table><thead><tr><th>Regression</th><th>Manual baseline</th><th>Candidate</th></tr></thead>
   <tbody>${mutants}</tbody></table></div></section>
-  <section><h2>Human review readiness</h2>${suites.map(suite => `<article class="card"><strong>${safe(suite.source)} · ${an(suite).readiness}</strong>
-  ${an(suite).reasons.length ? `<ul>${an(suite).reasons.map(reason => `<li>${safe(reason)}</li>`).join('')}</ul>`
-    : '<p>Healthy browser evidence, four risk proofs and all seeded checks are available for sign-off.</p>'}</article>`).join('')}
-  ${report.browserError ? `<p>${safe(report.browserError)}</p>` : ''}</section>
+  <section><h2>Human review gate</h2><p>The gate clears for human review when selected build checks pass, suite quality is adequate, and the applicable manual control is valid. Release approval requires a separate human decision.</p>
+  ${suites.map(suite => `<article class="card"><strong>${safe(suite.source)} · ${suite.gate.status}</strong>
+  ${suite.gate.reasons.length ? `<ul>${suite.gate.reasons.map(reason => `<li>${safe(reason)}</li>`).join('')}</ul>` : ''}</article>`).join('')}</section>
   <section><h2>Contract risks</h2><ul>${Object.entries(contract).map(([id, item]) =>
     `<li>${safe(id)} · ${safe(item.title)} · weight ${item.weight}</li>`).join('')}</ul></section>
   <section><h2>Scenario evidence</h2>${suites.map(suite => `<h3>${safe(suite.source)}</h3>${steps(suite)}`).join('')}</section>
-  <footer>${safe(report.version)} · ${safe(report.generatedAt)} · synthetic mobile web · Pixel 7 viewport</footer></main></body></html>`;
+  <footer>${safe(report.runId)} · ${safe(report.generatedAt)} · ${safe(report.provenance.mode)} / ${safe(report.provenance.origin)}
+  · ${safe(report.provenance.benchmark.version)} · ${safe(report.provenance.policy)} · synthetic mobile web · Pixel 7 viewport</footer></main></body></html>`;
 }

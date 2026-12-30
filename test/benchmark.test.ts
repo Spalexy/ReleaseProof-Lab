@@ -3,8 +3,9 @@ import test from 'node:test';
 import { chromium } from 'playwright';
 import { baseline, replay } from '../fixtures/replay.ts';
 import { execute, type Run } from '../src/browser.ts';
-import { assess, classify, compare } from '../src/compare.ts';
+import { assess, assessBuild, classify, compare, evaluateSuite, reviewGate } from '../src/compare.ts';
 import { plannerInput } from '../src/planner.ts';
+import { provenance, reportVersion } from '../src/provenance.ts';
 import { render } from '../src/report.ts';
 import { validate } from '../src/validate.ts';
 
@@ -39,13 +40,24 @@ test('validator rejects vacuous checks, impossible steps, invented expectations 
     {id:'SAME-ID', steps:['raiseQuote','submit','status:quote','quote:29','payments:0','approve','charged:29']},
   ]});
   assert.match(sameId.issues.join(), /Duplicate scenario ID SAME-ID/);
+  const local = validate({scenarios:[
+    {id:'PRIVATE-TEXT', steps:['submit','status:paid','payments:1']},
+    {id:'PRIVATE-TEXT', steps:['submit','charged:24']},
+  ]}, {localIds:true});
+  assert.match(local.issues.join(), /Duplicate scenario ID PLAN-2/);
+  assert.doesNotMatch(JSON.stringify(local), /PRIVATE-TEXT/);
 });
 
 test('missing browser evidence is inconclusive and a blocked plan cannot get a positive delta', () => {
   const checked = validate(replay);
   const missing = assess(checked.plan, checked.claims, []);
   const invalid = assess(undefined, {}, [], ['Rejected']);
-  assert.equal(missing.readiness, 'BLOCKED');
+  assert.equal(missing.status, 'unknown');
+  assert.equal(assessBuild('healthy', checked.plan, []).status, 'inconclusive');
+  const rejected = evaluateSuite('healthy', undefined, {}, [], ['Rejected']);
+  assert.equal(rejected.build.status, 'invalid');
+  assert.equal(rejected.metrics.evidenceStatus, 'invalid');
+  assert.equal(rejected.gate.status, 'BLOCKED');
   assert.equal(missing.missingRuns, 54);
   assert.equal(missing.inconclusive.length, 8);
   assert.equal(compare(missing, invalid).deltaKills, null);
@@ -62,8 +74,20 @@ test('both suites run on all nine variants and the replay distinguishes the four
   assert.equal(base.executions, 54);
   assert.equal(candidate.executions, 54);
   assert.equal(base.falsePositive + candidate.falsePositive + base.infrastructure + candidate.infrastructure, 0);
-  assert.equal(base.readiness, 'BLOCKED');
-  assert.equal(candidate.readiness, 'READY FOR HUMAN REVIEW');
+  const baselineResult = evaluateSuite('healthy', manual.plan, manual.claims, runs.manual);
+  const replayResult = evaluateSuite('healthy', authored.plan, authored.claims, runs.replay, [], base);
+  assert.equal(baselineResult.build.status, 'required-assertions-passed');
+  assert.equal(base.status, 'inadequate');
+  assert.equal(baselineResult.gate.status, 'BLOCKED');
+  assert.equal(replayResult.build.status, 'required-assertions-passed');
+  assert.equal(candidate.status, 'adequate');
+  assert.equal(replayResult.gate.status, 'READY FOR HUMAN REVIEW');
+
+  const defective = evaluateSuite('duplicate', authored.plan, authored.claims, runs.replay, [], base);
+  assert.equal(defective.build.status, 'functional-defect');
+  assert.ok(defective.build.failedScenarios.length);
+  assert.equal(defective.metrics.status, 'adequate');
+  assert.equal(defective.gate.status, 'BLOCKED');
   assert.equal(candidate.riskWeight, 13);
   const delta = compare(base, candidate, manual.plan, authored.plan);
   assert.deepEqual(delta.candidateOnly, ['concurrent','restartRetry','revokedPending','staleApproval']);
@@ -79,14 +103,19 @@ test('both suites run on all nine variants and the replay distinguishes the four
     [runs.replay.map(run => run === other ? {...run, id:'EXTRA'} : run), 'missing execution'],
     [[...runs.replay, {...other, id:'EXTRA'}], 'Unexpected browser execution'],
   ] satisfies [Run[], string][]) {
-    const metrics = assess(authored.plan, authored.claims, evidence);
-    assert.equal(metrics.readiness, 'BLOCKED');
+    const impaired = evaluateSuite('healthy', authored.plan, authored.claims, evidence, [], base);
+    const {metrics} = impaired;
+    assert.equal(impaired.build.status, 'required-assertions-passed');
+    assert.equal(metrics.status, 'unknown');
+    assert.equal(impaired.gate.status, 'BLOCKED');
     assert.equal(metrics.riskWeight, 13);
+    assert.equal(metrics.healthyMeasured, 6);
     assert.deepEqual(metrics.detected, candidate.detected);
     assert.equal(compare(base, metrics).comparable, false);
-    const html = render({mode:'replay', version:'test', browser:'Chromium', generatedAt:'', platform:'',
-      baseline:{source:'Baseline', plan:manual.plan, metrics:base, runs:runs.manual},
-      candidate:{source:'Replay', plan:authored.plan, metrics, runs:evidence}, comparison:compare(base, metrics)});
+    const html = render({schemaVersion:reportVersion, runId:'test', browser:'Chromium', generatedAt:'', platform:'',
+      provenance:await provenance('replay', null, null),
+      baseline:{source:'Baseline', ...baselineResult},
+      candidate:{source:'Replay', ...impaired}, comparison:compare(base, metrics)});
     assert.ok(html.includes(issue), issue);
   }
   const contradiction = structuredClone(runs.manual);
@@ -100,7 +129,10 @@ test('both suites run on all nine variants and the replay distinguishes the four
     ? {...run, trace:run.trace.map(item => item.step === 'captureReceipt' || item.step === 'sameReceipt'
       ? {...item, expected:'', observed:''} : item)} : run);
   const impossible = assess(authored.plan, authored.claims, impossibleReceipt);
-  assert.equal(impossible.readiness, 'BLOCKED');
+  assert.equal(impossible.status, 'unknown');
+  const impossibleBuild = assessBuild('healthy', authored.plan, impossibleReceipt);
+  assert.equal(impossibleBuild.status, 'inconclusive');
+  assert.equal(reviewGate(impossibleBuild, impossible).status, 'BLOCKED');
   assert.equal(impossible.malformed, 1);
   const receiptRun = runs.manual.find(run => run.variant === 'concurrent' && run.id === 'RETRY-ACK')!;
   const captureIndex = receiptRun.trace.findIndex(item => item.step === 'captureReceipt');
@@ -170,7 +202,7 @@ test('infrastructure errors do not count as kills and preserve other valid evide
   const healthyTrace = healthyScenario.steps.map(step => {
     if (step === 'captureReceipt') return {step, outcome:'pass' as const, expected:'recorded receipt', observed:'R-1'};
     if (step === 'sameReceipt') return {step, outcome:'pass' as const, expected:'R-1', observed:'R-1'};
-    const value = step.split(':')[1] ?? 'ok';
+    const value = step.split(':')[1] ?? (step === 'reload' ? 'page reloaded' : 'control available');
     return {step, outcome:'pass' as const, expected:value, observed:value};
   });
   const runs = [
@@ -188,7 +220,7 @@ test('infrastructure errors do not count as kills and preserve other valid evide
   assert.equal(score.infrastructure, 52);
   assert.equal(score.interrupted, 1);
   assert.equal(score.falsePositive, 0);
-  assert.equal(score.readiness, 'BLOCKED');
+  assert.equal(reviewGate(assessBuild('healthy', manual.plan, runs), score).status, 'BLOCKED');
   assert.equal(score.executions, 3);
   // The valid healthy witness still counts even though another execution was interrupted.
   assert.equal(score.riskWeight, 5);

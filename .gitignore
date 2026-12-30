@@ -1,6 +1,7 @@
 node_modules/
 .releaseproof/
-artifacts/local/
+# Local run history and latest reports
+/artifacts/local/
 .DS_Store
 .env
 .env.*

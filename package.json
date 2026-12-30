@@ -9,7 +9,9 @@
   "scripts": {
     "demo": "node src/main.ts",
     "check": "tsc --noEmit",
-    "test": "npm run check && node --test test/*.test.ts"
+    "test": "npm run check && node --test test/*.test.ts",
+    "history": "node src/history-cli.ts list",
+    "compare": "node src/history-cli.ts compare"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

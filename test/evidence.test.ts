@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import type { Report } from '../src/report.ts';
+type ArchivedReport = {
+  rejectedPlan?: unknown;
+  repairOf?: {sha256: string};
+  candidate: {plan?: unknown; metrics: {executions: number; falsePositive: number; detected: string[]; missed: string[]}};
+  comparison: {deltaKills: number};
+};
 import { validate } from '../src/validate.ts';
 
 const snapshots = {
@@ -17,7 +22,7 @@ test('published live evidence preserves the captured input and validated repair'
     Object.entries(snapshots).map(async ([file, expected]) => {
       const bytes = await readFile(file);
       assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
-      return JSON.parse(bytes.toString('utf8')) as Report;
+      return JSON.parse(bytes.toString('utf8')) as ArchivedReport;
     }),
   );
   for (const rejected of [initial, repair, followup]) {
